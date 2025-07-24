@@ -1,1 +1,19 @@
-spring.application.name=yugo-admin
+
+spring:
+  application:
+    name: yugo-route
+
+services:
+  auth: http://localhost:8081
+  wallet: http://localhost:8082
+  trip: http://localhost:8083
+  token: http://localhost:8084
+  route: http://localhost:8086
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+server:
+  port: 8080
