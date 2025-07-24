@@ -1,0 +1,65 @@
+package com.yugo.admin.controller;
+
+import com.yugo.admin.dto.auth.AuthUserDTO;
+import com.yugo.admin.dto.auth.DocumentVerificationRequest;
+import com.yugo.admin.dto.auth.DocumentVerificationResponse;
+import com.yugo.admin.feign.AuthServiceClient;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/admin")
+@RequiredArgsConstructor
+public class AdminAuthController {
+
+    private final AuthServiceClient authServiceClient;
+
+    @GetMapping("/users")
+    @Operation(
+            summary = "Fetch All Users",
+            description = "This endpoint retrieves all users from the authentication service. It is intended for administrative purposes only."
+
+    )
+    public List<AuthUserDTO> getAllUsers() {
+        return authServiceClient.getAllUsers();
+    }
+
+    @GetMapping("/users/{userId}")
+    @Operation(
+            summary = "Fetch User by ID",
+            description = "This endpoint retrieves a user by their ID from the authentication service. It is intended for administrative purposes only."
+    )
+    public AuthUserDTO getUserById(@PathVariable("userId") UUID userId) {
+        return authServiceClient.getUserById(userId);
+    }
+
+    @PatchMapping("{userId}/active")
+    @Operation(
+            summary = "Change User Active Status",
+            description = "This endpoint activates a user by their ID. It is intended for administrative purposes only."
+    )
+    public void changeUserActiveStatus(@PathVariable("userId") String userId, boolean active) {
+        authServiceClient.changeUserActiveStatus(userId, active);
+    }
+
+    @PostMapping("document/validate")
+    @Operation(
+            summary = "Verify Document",
+            description = "This endpoint verifies a document submitted by a user. It is intended for administrative purposes only."
+
+    )
+    public ResponseEntity<DocumentVerificationResponse> verifyDocument(@Valid @RequestBody DocumentVerificationRequest request) {
+        DocumentVerificationResponse response =authServiceClient.verifyDocument(request);
+        return ResponseEntity.ok(response);
+    }
+
+
+
+
+}
