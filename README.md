@@ -1,91 +1,207 @@
-Absolutely, here’s the **device provisioning flow** in your Yugo project with the `yugo-admin` service managing device registration securely:
+
+# Yugo Admin Service
+
+The **Yugo Admin Service** is a centralized gateway for administrators to access and manage data from all other microservices within the Yugo Smart Mobility ecosystem. This service acts as a **read-and-control aggregation layer** using Feign clients — no direct DB access is needed.
 
 ---
 
-### 1. **Admin logs in via `yugo-auth`**
+## 📦 Features
 
-* Admin authenticates and gets a JWT token that includes their `user_id` and `role=ADMIN`.
-* This JWT token will be used to authenticate all subsequent requests to the `yugo-admin` service.
-
----
-
-### 2. **Admin requests a device provisioning token**
-
-* Admin calls `POST /api/admin/device/provision-token` on the `yugo-admin` service.
-* The request includes a description and expiration time for the token.
-* `yugo-admin` creates a **unique provisioning token** (UUID), stores it in the `device_provision_tokens` table along with metadata:
-
-  * `created_by` (admin's user\_id)
-  * `expires_at` (based on admin input)
-  * `used = false`
-* The token is returned to the admin.
+- Aggregates data from:
+  - ✅ `yugo-auth`: Users, roles, verification
+  - ✅ `yugo-wallet`: Wallets, transactions, ledgers
+  - ✅ `yugo-trip`: Active and past trips
+  - ✅ `yugo-route`: Routes and stops
+  - ✅ `yugo-token`: Tap devices, provision tokens, audit logs
+- 🔒 Secured with JWT-based authentication and `ADMIN` role validation
+- 📄 OpenAPI/Swagger UI support for testing and documentation
+- 📁 No internal database — relies 100% on Feign clients to interact with other services
 
 ---
 
-### 3. **Admin sends the provisioning token to the device installer or integrator**
+## 🗂 Project Structure
 
-* The installer (or authorized personnel) uses this token to register a physical device (NFC reader, QR scanner, etc.).
-* This token acts like a "one-time pass" that proves the device registration is authorized.
+```
 
----
+yugo-admin/
+├── config/
+│   ├── SwaggerConfig.java
+│   ├── FeignErrorDecoderConfig.java
+│   └── SecurityConfig.java
+├── security/
+│   └── JwtAuthFilter.java
+├── controller/
+│   └── AdminController.java
+├── feign/
+│   ├── AuthServiceClient.java
+│   ├── WalletServiceClient.java
+│   ├── TripServiceClient.java
+│   ├── TokenServiceClient.java
+│   └── RouteServiceClient.java
+├── dto/
+│   ├── auth/
+│   ├── trip/
+│   ├── token/
+│   └── route/
+├── resources/
+│   └── application.yml
+└── YugoAdminApplication.java
 
-### 4. **Device registers with the backend (`yugo-token` service)**
-
-* The device sends a registration request to the `yugo-token` service, including:
-
-  * The provisioning token received from admin.
-  * Device info: device\_id, public\_key, location, device\_name, curve\_type, etc.
-* The `yugo-token` service validates:
-
-  * The provisioning token exists and is **valid** (not expired, not used).
-  * The token matches the device info expected.
-* Upon success:
-
-  * `yugo-token` saves the new device record in the `tap_devices` table.
-  * Marks the provisioning token as `used` and sets `used_at`.
-  * Links the provisioning token to the newly created device record.
-
----
-
-### 5. **Device is now active and can issue tokens**
-
-* The device is authorized and active (`is_active = true`).
-* It can start generating signed tap tokens (ECDSA signatures) for fare collection.
-* User apps and backend services trust this device because it was registered securely via an authorized token.
-
----
-
-### 6. **Ongoing administration and audit**
-
-* Admins can list all provisioning tokens created, see usage status.
-* Audit logs track every registration, token use, and revocation events.
-* Expired or compromised tokens/devices can be revoked or disabled by admins through the `yugo-admin` service.
+````
 
 ---
 
-### Summary flow diagram
+## ⚙️ Setup Instructions
 
-```text
-Admin -> (login) -> yugo-auth -> JWT token
-Admin -> (request token) -> yugo-admin -> create provision_token -> return token UUID
-Installer -> (register device with token) -> yugo-token -> validate token -> create tap_device -> mark token used
-Device -> (active) -> issue tokens for users tap-in/out
-Admin -> (monitor/manage tokens & devices) -> yugo-admin
+### ✅ Prerequisites
+
+- Java 17+
+- Maven 3.8+
+- Docker (for full system testing)
+
+### 🚀 Run Locally
+
+```bash
+# Clone the repo
+git clone https://github.com/your-org/yugo-admin.git
+cd yugo-admin
+
+# Run the service
+./mvnw spring-boot:run
+````
+
+Or, package it:
+
+```bash
+./mvnw clean package
+java -jar target/yugo-admin-0.0.1-SNAPSHOT.jar
+```
+
+> Default port: `8080`
+
+---
+
+## 📚 API Documentation
+
+* Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+* OpenAPI JSON: [http://localhost:8080/api-docs](http://localhost:8080/api-docs)
+
+---
+
+## 🔐 Security & Auth
+
+This service uses JWT validation:
+
+* All endpoints require a valid `Authorization: Bearer <token>` header.
+* Only users with `ADMIN` role can access `/api/admin/**` endpoints.
+* The token is validated by calling the `/api/auth/validate` endpoint from the `yugo-auth` service.
+
+---
+
+## 🧩 Feign Clients Integration
+
+The service uses OpenFeign to interact with:
+
+* **AuthService** (`yugo-auth`)
+* **TripService** (`yugo-trip`)
+* **WalletService** (`yugo-wallet`)
+* **TokenService** (`yugo-token`)
+* **RouteService** (`yugo-route`)
+
+All Feign clients are located in `feign/` directory.
+
+---
+
+## 🔌 Sample Admin Endpoints
+
+| HTTP Method | Endpoint                      | Description                 |
+| ----------- | ----------------------------- | --------------------------- |
+| `GET`       | `/api/admin/users`            | Get all registered users    |
+| `GET`       | `/api/admin/users/{id}`       | Fetch specific user details |
+| `GET`       | `/api/admin/wallets`          | View all wallets            |
+| `GET`       | `/api/admin/trips`            | Paginated trip data         |
+| `GET`       | `/api/admin/routes`           | List all routes             |
+| `POST`      | `/api/admin/routes`           | Create new route            |
+| `GET`       | `/api/admin/devices`          | View all tap devices        |
+| `POST`      | `/api/admin/devices/register` | Register a new tap device   |
+
+> All endpoints are documented in Swagger.
+
+---
+
+## 🛡 Role-Based Access Control
+
+All endpoints are protected with:
+
+```java
+@PreAuthorize("hasRole('ADMIN')")
+```
+The security configuration is handled via `SecurityConfig.java` with `JwtAuthFilter`.
+---
+
+## 🔁 Environment Variables
+
+These are set in `application.yml`:
+
+```yaml
+server:
+  port: 8080
+
+services:
+  auth: http://localhost:8081
+  wallet: http://localhost:8082
+  trip: http://localhost:8083
+  token: http://localhost:8084
+  route: http://localhost:8086
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+  api-docs:
+    path: /api-docs
 ```
 
 ---
 
-**This approach ensures:**
+## 📦 Docker Support
 
-* Only authorized admins can generate provisioning tokens.
-* Devices can only register if they present a valid token.
-* Traceability of who provisioned what device and when.
-* Separation of concerns:
+To include this in your `docker-compose` stack, expose it on port `8080` and configure its service name as `yugo-admin`.
 
-  * `yugo-auth` handles authentication & user roles.
-  * `yugo-admin` handles admin workflows & provisioning.
-  * `yugo-token` handles device registration and token issuance.
+```yaml
+yugo-admin:
+  build: .
+  ports:
+    - "8080:8080"
+  depends_on:
+    - yugo-auth
+    - yugo-wallet
+    - yugo-trip
+    - yugo-token
+    - yugo-route
+```
 
 ---
 
-If you want, I can also help you with the **actual device registration endpoint in `yugo-token` service** that consumes the provisioning token and creates the device record. Would you like that?
+## 👨‍💻 Developer Notes
+
+* For local testing, ensure other microservices are up.
+* Swagger docs auto-update via SpringDoc.
+* No database required, so startup is lightweight.
+
+---
+
+## ✨ Future Enhancements
+
+* Admin dashboard frontend
+* Downloadable reports (CSV/Excel)
+* Activity logs and auditing
+* Role/permission editor for power admins
+
+---
+
+## 🧑‍💼 Maintainers
+
+Built and maintained by the Yugo Smart Mobility backend team.
+
+---
