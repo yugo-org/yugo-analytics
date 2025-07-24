@@ -1,0 +1,53 @@
+package com.yugo.admin.feign;
+
+import com.yugo.admin.dto.auth.AuthUserDTO;
+import com.yugo.admin.dto.auth.DocumentVerificationRequest;
+import com.yugo.admin.dto.auth.DocumentVerificationResponse;
+import com.yugo.common.dto.auth.UserValidationResponse;
+import com.yugo.common.enums.Role;
+import com.yugo.common.enums.UserType;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@FeignClient(name = "yugo-auth", url = "${services.auth}")
+public interface AuthServiceClient {
+
+    @GetMapping("/api/users/{userId}/validate")
+    boolean validateUser(
+            @PathVariable("userId") UUID userId,
+            @RequestHeader("Authorization") String authorizationHeader
+    );
+
+    @GetMapping("/api/users/{userId}/type")
+    UserType getUserType(
+            @PathVariable("userId") UUID userId,
+            @RequestHeader("Authorization") String token
+    );
+
+    @GetMapping("/api/auth/validate")
+    UserValidationResponse validateToken(
+            @RequestHeader("Authorization") String token,
+            @RequestParam(name = "requiredRoles", required = false) List<Role> requiredRoles
+    );
+
+    @GetMapping("/api/users")
+    List<AuthUserDTO> getAllUsers();
+
+    @GetMapping("/api/users/{userId}")
+    AuthUserDTO getUserById(@PathVariable UUID userId);
+
+    @PatchMapping("/api/users/{userId}/active")
+    AuthUserDTO changeUserActiveStatus(@PathVariable String userId, @RequestParam boolean active);
+
+    @PostMapping("/api/users/document/verify")
+    DocumentVerificationResponse verifyDocument(
+            @RequestBody DocumentVerificationRequest request
+    );
+
+
+}
