@@ -44,6 +44,12 @@ public interface AuthServiceClient {
     @PatchMapping("/api/users/{userId}/active")
     AuthUserDTO changeUserActiveStatus(@PathVariable String userId, @RequestParam boolean active);
 
+    @PatchMapping("/api/users/{userId}/role")
+    AuthUserDTO changeUserRole(
+            @PathVariable("userId") UUID userId,
+            @RequestParam("role") Role role
+    );
+
     @PostMapping("/api/users/document/verify")
     DocumentVerificationResponse verifyDocument(
             @RequestBody DocumentVerificationRequest request

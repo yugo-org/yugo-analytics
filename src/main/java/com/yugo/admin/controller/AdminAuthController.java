@@ -4,6 +4,7 @@ import com.yugo.admin.dto.auth.AuthUserDTO;
 import com.yugo.admin.dto.auth.DocumentVerificationRequest;
 import com.yugo.admin.dto.auth.DocumentVerificationResponse;
 import com.yugo.admin.feign.AuthServiceClient;
+import com.yugo.common.enums.Role;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +47,18 @@ public class AdminAuthController {
     )
     public void changeUserActiveStatus(@PathVariable("userId") String userId, boolean active) {
         authServiceClient.changeUserActiveStatus(userId, active);
+    }
+
+    @PatchMapping("{userId}/role")
+    @Operation(
+            summary = "Change User Role",
+            description = "This endpoint changes the role of a user by their ID. It is intended for administrative purposes only."
+    )
+    public AuthUserDTO changeUserRole(
+            @PathVariable("userId") UUID userId,
+            @RequestParam("role") Role role
+    ) {
+        return authServiceClient.changeUserRole(userId, role);
     }
 
     @PostMapping("document/validate")
