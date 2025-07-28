@@ -4,6 +4,9 @@ import com.yugo.admin.dto.auth.AuthUserDTO;
 import com.yugo.admin.dto.auth.DocumentVerificationRequest;
 import com.yugo.admin.dto.auth.DocumentVerificationResponse;
 import com.yugo.common.dto.auth.UserValidationResponse;
+import com.yugo.common.dto.auth.verification.VerificationRequestDto;
+import com.yugo.common.dto.auth.verification.VerificationReviewDto;
+import com.yugo.common.dto.auth.verification.VerificationReviewResponse;
 import com.yugo.common.enums.Role;
 import com.yugo.common.enums.UserType;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -34,6 +37,17 @@ public interface AuthServiceClient {
             @RequestHeader("Authorization") String token,
             @RequestParam(name = "requiredRoles", required = false) List<Role> requiredRoles
     );
+
+    @PostMapping("/api/verification/{requestId}/review")
+    VerificationReviewResponse reviewVerificationRequest(
+            @PathVariable UUID requestId,
+            @RequestBody VerificationReviewDto review
+    );
+
+    @GetMapping("/api/verification/requests")
+    List<VerificationRequestDto> getAllVerificationRequests();
+
+
 
     @GetMapping("/api/users")
     List<AuthUserDTO> getAllUsers();
