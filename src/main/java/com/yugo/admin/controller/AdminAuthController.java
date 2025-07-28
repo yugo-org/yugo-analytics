@@ -4,6 +4,9 @@ import com.yugo.admin.dto.auth.AuthUserDTO;
 import com.yugo.admin.dto.auth.DocumentVerificationRequest;
 import com.yugo.admin.dto.auth.DocumentVerificationResponse;
 import com.yugo.admin.feign.AuthServiceClient;
+import com.yugo.common.dto.auth.verification.VerificationRequestDto;
+import com.yugo.common.dto.auth.verification.VerificationReviewDto;
+import com.yugo.common.dto.auth.verification.VerificationReviewResponse;
 import com.yugo.common.enums.Role;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -61,15 +64,25 @@ public class AdminAuthController {
         return authServiceClient.changeUserRole(userId, role);
     }
 
-    @PostMapping("document/validate")
+    @PostMapping("verification/{requestId}/review")
     @Operation(
-            summary = "Verify Document",
-            description = "This endpoint verifies a document submitted by a user. It is intended for administrative purposes only."
-
+            summary = "Review Verification Request",
+            description = "This endpoint allows an admin to review a verification request by its ID. It is intended for administrative purposes only."
     )
-    public ResponseEntity<DocumentVerificationResponse> verifyDocument(@Valid @RequestBody DocumentVerificationRequest request) {
-        DocumentVerificationResponse response =authServiceClient.verifyDocument(request);
-        return ResponseEntity.ok(response);
+    VerificationReviewResponse reviewVerificationRequest(
+            @PathVariable UUID requestId,
+            @RequestBody VerificationReviewDto review
+    ){
+        return authServiceClient.reviewVerificationRequest(requestId, review);
+    }
+
+    @GetMapping("verification/requests")
+    @Operation(
+            summary = "Get All Verification Requests",
+            description = "This endpoint retrieves all verification requests. It is intended for administrative purposes only."
+    )
+    List<VerificationRequestDto> getAllVerificationRequests(){
+        return authServiceClient.getAllVerificationRequests();
     }
 
 
