@@ -3,6 +3,7 @@ package com.yugo.admin.feign;
 import com.yugo.admin.dto.auth.AuthUserDTO;
 import com.yugo.admin.dto.auth.DocumentVerificationRequest;
 import com.yugo.admin.dto.auth.DocumentVerificationResponse;
+import com.yugo.admin.dto.auth.RegisterRequest;
 import com.yugo.common.dto.auth.UserValidationResponse;
 import com.yugo.common.dto.auth.verification.VerificationRequestDto;
 import com.yugo.common.dto.auth.verification.VerificationReviewDto;
@@ -52,14 +53,17 @@ public interface AuthServiceClient {
     @GetMapping("/api/users")
     List<AuthUserDTO> getAllUsers();
 
+    @PostMapping("/api/auth/register")
+    AuthUserDTO registerUser(@RequestBody RegisterRequest request);
+
     @GetMapping("/api/users/{userId}")
     AuthUserDTO getUserById(@PathVariable UUID userId);
 
     @PatchMapping("/api/users/{userId}/active")
-    AuthUserDTO changeUserActiveStatus(@PathVariable String userId, @RequestParam boolean active);
+    ResponseEntity<Void> changeActiveStatus(@PathVariable UUID userId, @RequestParam boolean active);
 
     @PatchMapping("/api/users/{userId}/role")
-    AuthUserDTO changeUserRole(
+    ResponseEntity<Void> changeUserRole(
             @PathVariable("userId") UUID userId,
             @RequestParam("role") Role role
     );
@@ -68,6 +72,10 @@ public interface AuthServiceClient {
     DocumentVerificationResponse verifyDocument(
             @RequestBody DocumentVerificationRequest request
     );
+
+
+    @DeleteMapping("/api/users/{userId}")
+    ResponseEntity<Void> deleteUser(@PathVariable UUID userId);
 
 
 }

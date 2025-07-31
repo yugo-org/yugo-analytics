@@ -2,6 +2,10 @@ package com.yugo.admin.feign;
 
 
 import com.yugo.admin.dto.route.*;
+import com.yugo.common.dto.route.RouteStopResponse;
+import com.yugo.common.dto.route.RouteWithStopsResponse;
+import com.yugo.common.dto.route.StopDTO;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
@@ -26,9 +30,15 @@ public interface RouteServiceClient {
     @PostMapping("/api/stops")
     StopDTO createStop(@Valid @RequestBody StopDTO stopDTO);
 
+    @GetMapping("/api/stops")
+    List<StopDTO> getAllStops();
+
     @PostMapping("/api/routes/{routeId}/stops")
     RouteStopResponse addStopToRoute(@PathVariable UUID routeId,
-                                       @Valid @RequestBody AddStopToRouteRequest request);
+                                     @Valid @RequestBody AddStopToRouteRequest request);
+
+    @GetMapping("/api/routes/with-stops")
+    List<RouteWithStopsResponse> getRoutesWithStops();
 
     @GetMapping("/api/routes/{routeId}/stops")
     List<RouteStopResponse> getRouteStops(@PathVariable UUID routeId);

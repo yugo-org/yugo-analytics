@@ -3,6 +3,7 @@ package com.yugo.admin.controller;
 import com.yugo.admin.dto.auth.AuthUserDTO;
 import com.yugo.admin.dto.auth.DocumentVerificationRequest;
 import com.yugo.admin.dto.auth.DocumentVerificationResponse;
+import com.yugo.admin.dto.auth.RegisterRequest;
 import com.yugo.admin.feign.AuthServiceClient;
 import com.yugo.common.dto.auth.verification.VerificationRequestDto;
 import com.yugo.common.dto.auth.verification.VerificationReviewDto;
@@ -34,6 +35,15 @@ public class AdminAuthController {
         return authServiceClient.getAllUsers();
     }
 
+    @PostMapping("/users")
+    @Operation(
+            summary = "Register New User",
+            description = "This endpoint registers a new user in the authentication service. It is intended for administrative purposes only."
+    )
+    public AuthUserDTO registerUser(@Valid @RequestBody RegisterRequest request) {
+        return authServiceClient.registerUser(request);
+    }
+
     @GetMapping("/users/{userId}")
     @Operation(
             summary = "Fetch User by ID",
@@ -43,25 +53,33 @@ public class AdminAuthController {
         return authServiceClient.getUserById(userId);
     }
 
+    @DeleteMapping("/users/{userId}")
+    @Operation(
+            summary = "Delete User",
+            description = "This endpoint deletes a user by their ID from the authentication service. It is intended for administrative purposes only."
+    )
+    public ResponseEntity<Void> deleteUser(@PathVariable UUID userId) {
+        authServiceClient.deleteUser(userId);
+        return ResponseEntity.noContent().build();
+    }
+
+
     @PatchMapping("{userId}/active")
     @Operation(
             summary = "Change User Active Status",
             description = "This endpoint activates a user by their ID. It is intended for administrative purposes only."
     )
     public void changeUserActiveStatus(@PathVariable("userId") String userId, boolean active) {
-        authServiceClient.changeUserActiveStatus(userId, active);
+        authServiceClient.changeActiveStatus(
+                UUID.fromString(userId),
+                active
+        );
     }
 
-    @PatchMapping("{userId}/role")
-    @Operation(
-            summary = "Change User Role",
-            description = "This endpoint changes the role of a user by their ID. It is intended for administrative purposes only."
-    )
-    public AuthUserDTO changeUserRole(
-            @PathVariable("userId") UUID userId,
-            @RequestParam("role") Role role
-    ) {
-        return authServiceClient.changeUserRole(userId, role);
+    @PatchMapping("/{userId}/role")
+    public ResponseEntity<Void> changeUserRole(@PathVariable UUID userId, @RequestParam Role role) {
+        authServiceClient.changeUserRole(userId, role);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("verification/{requestId}/review")

@@ -21,6 +21,4 @@ public class AuthUserDTO {
     private String userType;
     private UserVerificationStatus userVerificationStatus;
     private boolean isActive;
-
-
 }

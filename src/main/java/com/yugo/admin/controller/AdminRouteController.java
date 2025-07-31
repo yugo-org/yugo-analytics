@@ -2,6 +2,9 @@ package com.yugo.admin.controller;
 
 import com.yugo.admin.dto.route.*;
 import com.yugo.admin.feign.RouteServiceClient;
+import com.yugo.common.dto.route.RouteStopResponse;
+import com.yugo.common.dto.route.RouteWithStopsResponse;
+import com.yugo.common.dto.route.StopDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -52,6 +55,15 @@ public class AdminRouteController {
         return routeServiceClient.stopImport(csvData);
     }
 
+    @GetMapping("/stops")
+    @Operation(
+            summary = "Fetch All Stops",
+            description = "This endpoint retrieves all transport stops. It is intended for administrative purposes only."
+    )
+    List<StopDTO> getAllStops() {
+        return routeServiceClient.getAllStops();
+    }
+
     @PostMapping("/stops")
     @Operation(
             summary = "Create a New Stop",
@@ -59,6 +71,16 @@ public class AdminRouteController {
     )
     StopDTO createStop(@Valid @RequestBody StopDTO stopDTO){
         return routeServiceClient.createStop(stopDTO);
+    }
+
+    @GetMapping("/routes/with-stops")
+    @Operation(
+            summary = "Fetch All the outes with Stops",
+            description = "This endpoint retrieves all transport routes along with their associated stops. " +
+                    "It is intended for administrative purposes only."
+    )
+    List<RouteWithStopsResponse> getRoutesWithStops() {
+        return routeServiceClient.getRoutesWithStops();
     }
 
     @PostMapping("/routes/{routeId}/stops")
