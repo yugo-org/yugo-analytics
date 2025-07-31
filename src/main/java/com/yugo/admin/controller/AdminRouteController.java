@@ -2,9 +2,7 @@ package com.yugo.admin.controller;
 
 import com.yugo.admin.dto.route.*;
 import com.yugo.admin.feign.RouteServiceClient;
-import com.yugo.common.dto.route.RouteStopResponse;
-import com.yugo.common.dto.route.RouteWithStopsResponse;
-import com.yugo.common.dto.route.StopDTO;
+import com.yugo.common.dto.route.*;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,8 +31,8 @@ public class AdminRouteController {
             summary = "Create a New Route",
             description = "This endpoint allows the creation of a new transport route. It is intended for administrative purposes only."
     )
-    CreateRouteRequest createRoute(@Valid @RequestBody RouteDTO routeDTO) {
-        return routeServiceClient.createRoute(routeDTO);
+    RouteResponse createRoute(@Valid @RequestBody CreateRouteRequest createRouteRequest) {
+        return routeServiceClient.createRoute(createRouteRequest);
     }
 
     @GetMapping("/routes/{routeId}")

@@ -1,8 +1,8 @@
 package com.yugo.admin.dto;
 import com.yugo.admin.dto.auth.AuthUserDTO;
-import com.yugo.admin.dto.route.RouteResponse;
 import com.yugo.admin.dto.trip.TripDTO;
 import com.yugo.admin.dto.wallet.WalletDTO;
+import com.yugo.common.dto.route.RouteResponse;
 import com.yugo.common.dto.token.TokenDTO;
 import lombok.Builder;
 import lombok.Data;

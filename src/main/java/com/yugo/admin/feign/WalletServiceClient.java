@@ -1,6 +1,7 @@
 package com.yugo.admin.feign;
 
 import com.yugo.common.dto.wallet.LedgerEntryDTO;
+import com.yugo.common.dto.wallet.TransactionDto;
 import com.yugo.common.dto.wallet.WalletDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
@@ -17,11 +18,11 @@ public interface WalletServiceClient {
     ResponseEntity<List<WalletDTO>> getAllWallets();
 
     @GetMapping("/api/wallets/transactions/user")
-    ResponseEntity<List<WalletDTO>> getTransactionsByUserId(
+    ResponseEntity<List<TransactionDto>> getTransactionsByUserId(
             @RequestHeader("X-User-ID") UUID userId);
 
     @GetMapping("/api/wallets/transactions")
-    ResponseEntity<List<WalletDTO>> getAllTransactions();
+    ResponseEntity<List<TransactionDto>> getAllTransactions();
 
     @GetMapping("/api/wallets/ledgers")
     ResponseEntity<List<LedgerEntryDTO>> getAllLedgerEntries();

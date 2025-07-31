@@ -2,6 +2,7 @@ package com.yugo.admin.controller;
 
 import com.yugo.admin.feign.WalletServiceClient;
 import com.yugo.common.dto.wallet.LedgerEntryDTO;
+import com.yugo.common.dto.wallet.TransactionDto;
 import com.yugo.common.dto.wallet.WalletDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +35,7 @@ public class AdminWalletController {
             summary = "Fetch Transactions by User ID",
             description = "This endpoint retrieves all transactions for a specific user by their ID. It is intended for administrative purposes only."
     )
-    ResponseEntity<List<WalletDTO>> getTransactionsByUserId(
+    ResponseEntity<List<TransactionDto>> getTransactionsByUserId(
             @RequestHeader("X-User-ID") UUID userId){
         return ResponseEntity.ok(
                 walletServiceClient.getTransactionsByUserId(userId).getBody()
@@ -46,8 +47,11 @@ public class AdminWalletController {
             summary = "Fetch All Transactions",
             description = "This endpoint retrieves all transactions from the wallet service. It is intended for administrative purposes only."
     )
-    ResponseEntity<List<WalletDTO>> getAllTransactions(){
-        List<WalletDTO> transactions = walletServiceClient.getAllTransactions().getBody();
+    ResponseEntity<List<TransactionDto>> getAllTransactions(){
+        List<TransactionDto> transactions = walletServiceClient.getAllTransactions().getBody();
+        if (transactions == null || transactions.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
         return ResponseEntity.ok(transactions);
     }
 
