@@ -23,7 +23,12 @@ public class AdminRouteController {
             description = "This endpoint retrieves all transport routes. It is intended for administrative purposes only."
     )
     List<RouteResponse> getAllRoutes() {
-        return routeServiceClient.getAllRoutes();
+        List<RouteResponse> routes = routeServiceClient.getAllRoutes();
+        if ( routes != null ) {
+            return routes;
+        } else {
+            throw new RuntimeException("Failed to fetch routes");
+        }
     }
 
     @PostMapping("/routes")
