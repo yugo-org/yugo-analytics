@@ -1,207 +1,73 @@
-
 # Yugo Admin Service
 
-The **Yugo Admin Service** is a centralized gateway for administrators to access and manage data from all other microservices within the Yugo Smart Mobility ecosystem. This service acts as a **read-and-control aggregation layer** using Feign clients — no direct DB access is needed.
+`yugo-admin` is an internal admin aggregation service for the Yugo platform.
 
----
+It is no longer intended to act as a public gateway or a generic CRUD proxy for other services.
 
-## 📦 Features
+## Purpose
 
-- Aggregates data from:
-  - ✅ `yugo-auth`: Users, roles, verification
-  - ✅ `yugo-wallet`: Wallets, transactions, ledgers
-  - ✅ `yugo-trip`: Active and past trips
-  - ✅ `yugo-route`: Routes and stops
-  - ✅ `yugo-token`: Tap devices, provision tokens, audit logs
-- 🔒 Secured with JWT-based authentication and `ADMIN` role validation
-- 📄 OpenAPI/Swagger UI support for testing and documentation
-- 📁 No internal database — relies 100% on Feign clients to interact with other services
+This service should be used for:
 
----
+- admin dashboard aggregation
+- combined stats across multiple services
+- future admin reporting endpoints
+- cross-service admin views that genuinely need aggregation
 
-## 🗂 Project Structure
+This service should not be used for:
 
-```
+- direct public ingress
+- generic passthrough CRUD to domain services
+- replacing the API gateway
 
-yugo-admin/
-├── config/
-│   ├── SwaggerConfig.java
-│   ├── FeignErrorDecoderConfig.java
-│   └── SecurityConfig.java
-├── security/
-│   └── JwtAuthFilter.java
-├── controller/
-│   └── AdminController.java
-├── feign/
-│   ├── AuthServiceClient.java
-│   ├── WalletServiceClient.java
-│   ├── TripServiceClient.java
-│   ├── TokenServiceClient.java
-│   └── RouteServiceClient.java
-├── dto/
-│   ├── auth/
-│   ├── trip/
-│   ├── token/
-│   └── route/
-├── resources/
-│   └── application.yml
-└── YugoAdminApplication.java
+## Deployment Model
 
-````
+- `yugo-gateway` is the only public ingress
+- `yugo-admin` stays internal on the Docker network
+- the gateway exposes `/api/admin/**` and forwards only the aggregation endpoints to this service
+- domain-owned admin operations should go directly to the owning service through gateway routing, not through `yugo-admin`
 
----
+## Current Public Contract
 
-## ⚙️ Setup Instructions
+The intended retained admin endpoints are:
 
-### ✅ Prerequisites
+- `GET /api/admin`
+- `GET /api/admin/dashboard`
 
-- Java 17+
-- Maven 3.8+
-- Docker (for full system testing)
+Both are expected to be reached through the gateway and protected with admin role checks.
 
-### 🚀 Run Locally
+## Internal Dependencies
 
-```bash
-# Clone the repo
-git clone https://github.com/your-org/yugo-admin.git
-cd yugo-admin
+`yugo-admin` aggregates data from:
 
-# Run the service
-./mvnw spring-boot:run
-````
+- `yugo-auth`
+- `yugo-wallet`
+- `yugo-trip`
+- `yugo-token`
+- `yugo-route`
 
-Or, package it:
+It calls them directly with Feign clients over the internal network.
 
-```bash
-./mvnw clean package
-java -jar target/yugo-admin-0.0.1-SNAPSHOT.jar
-```
+## Configuration
 
-> Default port: `8080`
+Runtime service URLs are configured through environment variables with sensible Docker defaults:
 
----
+- `AUTH_SERVICE_URL`
+- `WALLET_SERVICE_URL`
+- `TRIP_SERVICE_URL`
+- `TOKEN_SERVICE_URL`
+- `ROUTE_SERVICE_URL`
 
-## 📚 API Documentation
+Eureka is also configured for service registration.
 
-* Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-* OpenAPI JSON: [http://localhost:8080/api-docs](http://localhost:8080/api-docs)
+## Security Model
 
----
+`yugo-admin` accepts either:
 
-## 🔐 Security & Auth
+- gateway-forwarded identity headers: `X-User-Id`, `X-User-Role`
+- or a direct bearer token in standalone/debug scenarios
 
-This service uses JWT validation:
+In production, the normal path is:
 
-* All endpoints require a valid `Authorization: Bearer <token>` header.
-* Only users with `ADMIN` role can access `/api/admin/**` endpoints.
-* The token is validated by calling the `/api/auth/validate` endpoint from the `yugo-auth` service.
+- client -> gateway -> yugo-admin
 
----
-
-## 🧩 Feign Clients Integration
-
-The service uses OpenFeign to interact with:
-
-* **AuthService** (`yugo-auth`)
-* **TripService** (`yugo-trip`)
-* **WalletService** (`yugo-wallet`)
-* **TokenService** (`yugo-token`)
-* **RouteService** (`yugo-route`)
-
-All Feign clients are located in `feign/` directory.
-
----
-
-## 🔌 Sample Admin Endpoints
-
-| HTTP Method | Endpoint                      | Description                 |
-| ----------- | ----------------------------- | --------------------------- |
-| `GET`       | `/api/admin/users`            | Get all registered users    |
-| `GET`       | `/api/admin/users/{id}`       | Fetch specific user details |
-| `GET`       | `/api/admin/wallets`          | View all wallets            |
-| `GET`       | `/api/admin/trips`            | Paginated trip data         |
-| `GET`       | `/api/admin/routes`           | List all routes             |
-| `POST`      | `/api/admin/routes`           | Create new route            |
-| `GET`       | `/api/admin/devices`          | View all tap devices        |
-| `POST`      | `/api/admin/devices/register` | Register a new tap device   |
-
-> All endpoints are documented in Swagger.
-
----
-
-## 🛡 Role-Based Access Control
-
-All endpoints are protected with:
-
-```java
-@PreAuthorize("hasRole('ADMIN')")
-```
-The security configuration is handled via `SecurityConfig.java` with `JwtAuthFilter`.
----
-
-## 🔁 Environment Variables
-
-These are set in `application.yml`:
-
-```yaml
-server:
-  port: 8080
-
-services:
-  auth: http://localhost:8081
-  wallet: http://localhost:8082
-  trip: http://localhost:8083
-  token: http://localhost:8084
-  route: http://localhost:8086
-
-springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
-    operations-sorter: method
-  api-docs:
-    path: /api-docs
-```
-
----
-
-## 📦 Docker Support
-
-To include this in your `docker-compose` stack, expose it on port `8080` and configure its service name as `yugo-admin`.
-
-```yaml
-yugo-admin:
-  build: .
-  ports:
-    - "8080:8080"
-  depends_on:
-    - yugo-auth
-    - yugo-wallet
-    - yugo-trip
-    - yugo-token
-    - yugo-route
-```
-
----
-
-## 👨‍💻 Developer Notes
-
-* For local testing, ensure other microservices are up.
-* Swagger docs auto-update via SpringDoc.
-* No database required, so startup is lightweight.
-
----
-
-## ✨ Future Enhancements
-
-* Admin dashboard frontend
-* Downloadable reports (CSV/Excel)
-* Activity logs and auditing
-* Role/permission editor for power admins
-
----
-
-## 🧑‍💼 Maintainers
-
-Built and maintained by the Yugo Smart Mobility backend team.
-
----
+The gateway is expected to enforce authentication and `ADMIN` role checks before forwarding requests.

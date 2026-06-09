@@ -16,44 +16,36 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
     private final AuthServiceClient authServiceClient;
 
-
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
+        String forwardedUserId = request.getHeader("X-User-Id");
+        String forwardedUserRole = request.getHeader("X-User-Role");
+        if (forwardedUserId != null && forwardedUserRole != null) {
+            setAuthentication(forwardedUserId, forwardedUserRole, null);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             try {
                 UserValidationResponse user = authServiceClient.validateToken(authHeader, Collections.emptyList());
-
                 if (user.getRole() == null) {
                     response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User role missing");
                     return;
                 }
 
-                List<SimpleGrantedAuthority> authorities =
-                        List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole()));
-
-
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                user.getUserId(),
-                                authHeader.substring(7),
-                                authorities
-                        );
-
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-
-                request.setAttribute("userId", user.getUserId());
-                request.setAttribute("userRole", user.getRole());
-
+                setAuthentication(user.getUserId().toString(), user.getRole(), authHeader.substring(7));
             } catch (Exception e) {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
                 return;
@@ -61,5 +53,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void setAuthentication(String userId, String role, String credentials) {
+        List<SimpleGrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role));
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(userId, credentials, authorities);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }
