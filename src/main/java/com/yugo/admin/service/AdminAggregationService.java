@@ -1,20 +1,21 @@
 package com.yugo.admin.service;
 
-
-import com.yugo.admin.dto.*;
-import com.yugo.admin.dto.wallet.WalletDTO;
-import com.yugo.admin.feign.*;
+import com.yugo.admin.dto.AdminDashboardResponse;
+import com.yugo.admin.feign.AuthServiceClient;
+import com.yugo.admin.feign.RouteServiceClient;
+import com.yugo.admin.feign.TokenServiceClient;
+import com.yugo.admin.feign.TripServiceClient;
+import com.yugo.admin.feign.WalletServiceClient;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
 public class AdminAggregationService {
+
     private final AuthServiceClient authClient;
     private final TripServiceClient tripClient;
     private final WalletServiceClient walletClient;
@@ -22,13 +23,20 @@ public class AdminAggregationService {
     private final RouteServiceClient routeClient;
 
     public AdminDashboardResponse getDashboard() {
-        Pageable pageable = PageRequest.of(0, 10);
+        var users   = CompletableFuture.supplyAsync(authClient::getAllUsers);
+        var trips   = CompletableFuture.supplyAsync(() -> tripClient.getAllTrips(PageRequest.of(0, 10)));
+        var wallets = CompletableFuture.supplyAsync(() -> walletClient.getAllWallets().getBody());
+        var tokens  = CompletableFuture.supplyAsync(() -> tokenClient.getAllTokens().getBody());
+        var routes  = CompletableFuture.supplyAsync(routeClient::getAllRoutes);
+
+        CompletableFuture.allOf(users, trips, wallets, tokens, routes).join();
+
         return AdminDashboardResponse.builder()
-                .users(authClient.getAllUsers())
-                .trips(tripClient.getAllTrips(pageable))
-                .wallets((List<WalletDTO>) walletClient.getAllWallets())
-                .tokens(tokenClient.getAllTokens().getBody())
-                .routes(routeClient.getAllRoutes())
+                .users(users.join())
+                .trips(trips.join())
+                .wallets(wallets.join())
+                .tokens(tokens.join())
+                .routes(routes.join())
                 .build();
     }
 }
