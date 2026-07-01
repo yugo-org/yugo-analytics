@@ -17,11 +17,11 @@ public class SwaggerConfig {
     private String gatewayUrl;
 
     @Bean
-    public OpenAPI yugoAdminAPI() {
+    public OpenAPI yugoAnalyticsAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Yugo Admin API")
-                        .description("Admin dashboard aggregation. All endpoints require ADMIN role.")
+                        .title("Yugo Analytics API")
+                        .description("Dashboard aggregation.")
                         .version("v1"))
                 .addServersItem(new Server().url(gatewayUrl).description("Gateway"))
                 .components(new Components().addSecuritySchemes("bearerAuth",

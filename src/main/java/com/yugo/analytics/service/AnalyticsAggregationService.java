@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class AdminAggregationService {
+public class AnalyticsAggregationService {
 
     private final AuthServiceClient authClient;
     private final TripServiceClient tripClient;

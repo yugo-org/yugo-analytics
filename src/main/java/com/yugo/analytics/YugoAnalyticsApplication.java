@@ -7,10 +7,10 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
 @EnableFeignClients
-public class YugoAdminApplication {
+public class YugoAnalyticsApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(YugoAdminApplication.class, args);
+		SpringApplication.run(YugoAnalyticsApplication.class, args);
 	}
 
 }

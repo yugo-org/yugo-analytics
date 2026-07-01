@@ -1,7 +1,7 @@
 package com.yugo.analytics.controller;
 
 import com.yugo.analytics.dto.trend.TrendResponse;
-import com.yugo.analytics.service.AdminAggregationService;
+import com.yugo.analytics.service.AnalyticsAggregationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -17,9 +17,9 @@ import java.util.UUID;
 @RequestMapping("/api/v1/analytics")
 @RequiredArgsConstructor
 @Tag(name = "Analytics", description = "Role-aware dashboards and trend data for all user types.")
-public class AdminController {
+public class AnalyticsController {
 
-    private final AdminAggregationService aggregationService;
+    private final AnalyticsAggregationService aggregationService;
 
     /**
      * Single smart dashboard endpoint. Returns different data per role:
