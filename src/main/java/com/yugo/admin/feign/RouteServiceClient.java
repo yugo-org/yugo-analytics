@@ -1,49 +1,30 @@
 package com.yugo.admin.feign;
 
-
-import com.yugo.admin.dto.route.*;
-import com.yugo.common.dto.route.*;
-import io.swagger.v3.oas.annotations.Operation;
-import jakarta.validation.Valid;
+import com.yugo.common.dto.route.RouteResponse;
+import com.yugo.common.dto.route.RouteStopResponse;
+import com.yugo.common.dto.route.StopDTO;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 import java.util.UUID;
 
 @FeignClient(name = "yugo-route", url = "${services.route}")
 public interface RouteServiceClient {
-    @GetMapping("/api/routes")
-    List<RouteResponse> getAllRoutes();
 
-    @PostMapping("/api/routes")
-    RouteResponse createRoute(@RequestBody CreateRouteRequest createRouteRequest);
+    @GetMapping("/api/v1/routes")
+    Page<RouteResponse> getAllRoutes(@PageableDefault(size = 200) Pageable pageable);
 
-    @GetMapping("/api/routes/{routeId}")
-    RouteResponse getRouteById(@RequestBody UUID routeId);
+    @GetMapping("/api/v1/routes/{routeId}")
+    RouteResponse getRouteById(@PathVariable UUID routeId);
 
-    @PostMapping("/api/import/stops")
-    ImportResult stopImport(@RequestBody String csvData);
-
-    @PostMapping("/api/stops")
-    StopDTO createStop(@Valid @RequestBody StopDTO stopDTO);
-
-    @GetMapping("/api/stops")
-    List<StopDTO> getAllStops();
-
-    @PostMapping("/api/routes/{routeId}/stops")
-    RouteStopResponse addStopToRoute(@PathVariable UUID routeId,
-                                     @Valid @RequestBody AddStopToRouteRequest request);
-
-    @GetMapping("/api/routes/with-stops")
-    List<RouteWithStopsResponse> getRoutesWithStops();
-
-    @GetMapping("/api/routes/{routeId}/stops")
+    @GetMapping("/api/v1/routes/{routeId}/stops")
     List<RouteStopResponse> getRouteStops(@PathVariable UUID routeId);
 
-    @DeleteMapping("/api/routes/{routeId}/stops/{stopId}")
-    void removeStopFromRoute(@PathVariable UUID routeId, @PathVariable UUID stopId);
-
-
-
+    @GetMapping("/api/v1/stops")
+    Page<StopDTO> getAllStops(@PageableDefault(size = 1) Pageable pageable);
 }

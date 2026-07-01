@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.yugo</groupId>
-	<artifactId>admin</artifactId>
+	<artifactId>analytics</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>yugo-admin</name>
-	<description>Admin Things handling</description>
+	<name>yugo-analytics</name>
+	<description>Analytics dashboard aggregation</description>
 	<url/>
 	<licenses>
 		<license/>

@@ -30,7 +30,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/api-docs/**", "/actuator/health", "/actuator/info").permitAll()
-                        .requestMatchers("/api/v1/admin", "/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/analytics/trends", "/api/v1/analytics/routes", "/api/v1/analytics/fleet")
+                            .hasAnyRole("ADMIN", "ORG_OWNER", "ORG_MANAGER", "OPERATOR")
+                        .requestMatchers("/api/v1/analytics/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)

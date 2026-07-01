@@ -4,63 +4,53 @@ import com.yugo.admin.dto.trip.TripDTO;
 import com.yugo.common.dto.trip.vehicle.VehicleCreateDTO;
 import com.yugo.common.dto.trip.vehicle.VehicleDTO;
 import com.yugo.common.dto.trip.vehicle.VehicleTripResponse;
+import com.yugo.common.enums.TripStatus;
 import com.yugo.common.enums.vehicle.VehicleStatus;
+import com.yugo.common.enums.vehicle.VehicleTripStatus;
 import com.yugo.common.enums.vehicle.VehicleType;
 import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @FeignClient(name = "yugo-trip", url = "${services.trip}")
 public interface TripServiceClient {
-    @GetMapping("/api/trips")
-    Page<TripDTO> getAllTrips(Pageable pageable);
 
-    @GetMapping("/api/trips/active/all")
-    List<TripDTO> getAllActiveTrips();
+    @GetMapping("/api/v1/trips")
+    Page<TripDTO> getTrips(
+            @RequestHeader("X-User-Id") String userId,
+            @RequestHeader("X-User-Role") String userRole,
+            @RequestParam(required = false) UUID filterUserId,
+            @RequestParam(required = false) UUID vehicleId,
+            @RequestParam(required = false) TripStatus status,
+            Pageable pageable
+    );
 
-    @GetMapping("/api/trips/user")
-    Page<TripDTO> getAllTripsByUserId(@RequestParam UUID userId, Pageable pageable);
-
-
-
-    @GetMapping("/api/vehicles")
-    VehicleDTO createVehicle(@Valid @RequestBody VehicleCreateDTO dto);
-
-    @GetMapping("/api/vehicles/{id}")
+    @GetMapping("/api/v1/vehicles/{id}")
     VehicleDTO getVehicle(@PathVariable UUID id);
 
-
-    @GetMapping("/api/vehicles")
+    @GetMapping("/api/v1/vehicles")
     Page<VehicleDTO> getAllVehicles(
             @RequestParam(required = false) VehicleStatus status,
             @RequestParam(required = false) VehicleType vehicleType,
-            @PageableDefault Pageable pageable);
+            @PageableDefault Pageable pageable
+    );
 
-    @DeleteMapping("/api/vehicles/{id}")
+    @PostMapping("/api/v1/vehicles")
+    VehicleDTO createVehicle(@Valid @RequestBody VehicleCreateDTO dto);
+
+    @DeleteMapping("/api/v1/vehicles/{id}")
     void deleteVehicle(@PathVariable String id);
 
-
-    @GetMapping("/api/vehicle-trips/{vehicleId}/active")
-    ResponseEntity<?> getActiveTrip(@PathVariable UUID vehicleId);
-
-
-    @GetMapping("/api/vehicle-trips/{vehicleId}/all")
-    List<VehicleTripResponse> getAllVehicleTripsByVehicleId(@PathVariable String vehicleId);
-
-    @GetMapping("/api/vehicle-trip/active")
-    List<VehicleTripResponse> getAllActiveVehicleTrips();
-
-    @GetMapping("/api/vehicle-trips")
-    List<VehicleTripResponse> getAllTrips();
-
-
-
+    @GetMapping("/api/v1/vehicle-trips")
+    Page<VehicleTripResponse> getVehicleTrips(
+            @RequestParam(required = false) UUID vehicleId,
+            @RequestParam(required = false) UUID operatorId,
+            @RequestParam(required = false) VehicleTripStatus status,
+            @PageableDefault Pageable pageable
+    );
 }
-
