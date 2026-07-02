@@ -11,6 +11,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 @RestController
@@ -59,13 +61,15 @@ public class AnalyticsController {
             @RequestHeader("X-User-Role") String role,
             @Parameter(description = "TRIPS | REVENUE | TOPUPS") @RequestParam(defaultValue = "TRIPS") String metric,
             @Parameter(description = "HOUR | DAY | WEEK") @RequestParam(defaultValue = "DAY") String granularity,
-            @Parameter(description = "ISO-8601 start, default 7 days ago") @RequestParam(required = false) Instant from,
-            @Parameter(description = "ISO-8601 end, default now") @RequestParam(required = false) Instant to) {
+            @Parameter(description = "Start date (yyyy-MM-dd or ISO-8601), default 7 days ago") @RequestParam(required = false) String from,
+            @Parameter(description = "End date (yyyy-MM-dd or ISO-8601), default now") @RequestParam(required = false) String to) {
 
         if ("PASSENGER".equalsIgnoreCase(role)) {
             throw new org.springframework.security.access.AccessDeniedException("Not available for passengers");
         }
-        return aggregationService.getTrends(metric, granularity, from, to, userId, role);
+        Instant fromInstant = from != null ? parseDate(from) : null;
+        Instant toInstant   = to   != null ? parseDate(to)   : null;
+        return aggregationService.getTrends(metric, granularity, fromInstant, toInstant, userId, role);
     }
 
     /**
@@ -104,5 +108,13 @@ public class AnalyticsController {
             throw new org.springframework.security.access.AccessDeniedException("Not available for this role");
         }
         return aggregationService.getFleetStatus(userId, role);
+    }
+
+    private Instant parseDate(String s) {
+        try {
+            return Instant.parse(s);
+        } catch (Exception e) {
+            return LocalDate.parse(s).atStartOfDay(ZoneOffset.UTC).toInstant();
+        }
     }
 }

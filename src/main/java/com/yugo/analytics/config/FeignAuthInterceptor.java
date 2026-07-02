@@ -33,6 +33,12 @@ public class FeignAuthInterceptor implements RequestInterceptor {
 
         ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         if (attrs != null) {
+            // When gateway-authenticated (credentials=null), forward the original Bearer token
+            // so downstream services (trip, wallet, etc.) can validate the user's JWT directly
+            if (auth.getCredentials() == null) {
+                String authHeader = attrs.getRequest().getHeader("Authorization");
+                if (authHeader != null) template.header("Authorization", authHeader);
+            }
             String orgId = attrs.getRequest().getHeader("X-Org-ID");
             if (orgId != null) template.header("X-Org-ID", orgId);
         }
