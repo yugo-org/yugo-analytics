@@ -9,6 +9,8 @@ Role-aware dashboards and trend data for the Yugo transit platform.
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
+[Yugo overview](https://github.com/yugo-org) · [Architecture](https://github.com/yugo-org#architecture) · [Run the platform](https://github.com/yugo-org/yugo-infra)
+
 ## What it does
 
 A read-side aggregation service behind [yugo-gateway](https://github.com/yugo-org/yugo-gateway). It has no database of its own: it calls the other services with Feign and combines the results.
